@@ -1,0 +1,204 @@
+/* Flightgame, the release (src/final.js).
+   1. Work in Progress cards: in every look.
+   2. The look switch in the start screen's header: in every look.
+   3. The paper look, html[data-look="paper"]: the screens around the flying as a printed form. Off-white paper,
+      black ink, hairline rules, one red for what matters (the selected aircraft, Fly, the stamp), Helvetica, square
+      corners, no shadows, no glow, no pictograms. The aircraft's own displays (PFD, ND, FCU, MCDU, ECAM) stay as built.
+*/
+
+/* ---------- 1. Work in Progress ---------- */
+.fs-plane.wip { position: relative; cursor: not-allowed; }
+.fs-plane.wip img { filter: grayscale(1); opacity: 0.45; }
+.fs-plane.wip b, .fs-plane.wip span:not(.fs-wip), .fs-plane.wip i { opacity: 0.55; }
+.fs-plane.wip i { display: none; }
+.fs-wip {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%) rotate(-7deg);
+  padding: 2px 8px; border: 2px solid currentColor; color: #ffb000 !important; font-size: 11px !important;
+  font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; pointer-events: none;
+  background: rgba(10, 12, 16, 0.7);
+}
+.fs-wipnote { color: #ffb000 !important; }
+
+/* ---------- 2. the look switch ---------- */
+.fs-look { margin-left: auto; display: flex; gap: 4px; align-items: center; font-size: 12px; }
+.fs-look span { color: var(--muted); margin-right: 4px; }
+.fs-look button { padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); cursor: pointer; font-size: 12px; }
+.fs-look button.on { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+
+/* ---------- 3. paper ---------- */
+:root[data-look="paper"] {
+  --pp: #f1eee6;        /* paper */
+  --pp-2: #e6e2d7;      /* the grey of a printed box */
+  --ink: #161616;
+  --ink-2: #5f5b53;     /* faint print */
+  --rule: #161616;
+  --red: #c4301c;
+  --pp-font: "Helvetica Neue", Helvetica, "Nimbus Sans", Arial, sans-serif;
+  --pp-mono: "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+
+/* the card: a sheet on the dark map, nothing floating */
+:root[data-look="paper"] #pilot-start,
+:root[data-look="paper"] #pilot-menu { background: rgba(20, 20, 18, 0.62); }
+:root[data-look="paper"] .fs-card,
+:root[data-look="paper"] .ps-card {
+  --text: var(--ink); --muted: var(--ink-2); --border: var(--rule); --panel: var(--pp); --input-border: var(--rule);
+  background: var(--pp); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; box-shadow: none;
+  font: 400 13px/1.4 var(--pp-font);
+}
+:root[data-look="paper"] .fs-card button, :root[data-look="paper"] .ps-card button,
+:root[data-look="paper"] .fs-card input, :root[data-look="paper"] .fs-card select,
+:root[data-look="paper"] .ps-card input, :root[data-look="paper"] .ps-card select { font-family: var(--pp-font); }
+
+/* header: the name big and black, a rule under it */
+:root[data-look="paper"] .fs-head { padding: 16px 22px 12px; border-bottom: 2px solid var(--ink); align-items: flex-end; gap: 18px; }
+:root[data-look="paper"] .fs-head h2 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 0.9; }
+:root[data-look="paper"] .fs-sub { font-size: 13px; color: var(--ink-2); }
+
+/* the body: three columns divided by rules, sections numbered as on a form */
+:root[data-look="paper"] .fs-body { gap: 0; padding: 0; counter-reset: field; }
+:root[data-look="paper"] .fs-body > section { padding: 14px 20px 18px; border-left: 1px solid var(--rule); min-width: 0; }
+:root[data-look="paper"] .fs-body > section:first-child { border-left: 0; }
+:root[data-look="paper"] .fs-body h3 {
+  counter-increment: field; margin: 18px 0 8px; padding-top: 6px; border-top: 1px solid var(--rule);
+  font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink);
+}
+:root[data-look="paper"] .fs-body h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+:root[data-look="paper"] .fs-body h3::before {
+  content: counter(field); display: inline-block; min-width: 18px; margin-right: 8px; padding: 0 3px;
+  background: var(--ink); color: var(--pp); font: 700 11px/16px var(--pp-mono); text-align: center;
+}
+:root[data-look="paper"] .fs-body h3 .fs-muted { margin-left: 8px; font-weight: 400; }
+:root[data-look="paper"] .fs-muted { color: var(--ink-2); }
+
+/* inputs: printed boxes */
+:root[data-look="paper"] .fs-body input, :root[data-look="paper"] .fs-body select,
+:root[data-look="paper"] .ps-card input, :root[data-look="paper"] .ps-card select {
+  background: #fff; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; padding: 5px 7px;
+}
+:root[data-look="paper"] #ps-ap, :root[data-look="paper"] #ps-to { font-family: var(--pp-mono); font-weight: 700; letter-spacing: 0.08em; }
+:root[data-look="paper"] .fs-body input:focus, :root[data-look="paper"] .fs-body select:focus { outline: 2px solid var(--red); outline-offset: -1px; }
+:root[data-look="paper"] #fs-hour { accent-color: var(--ink); }
+
+/* plain buttons: a box, inverted when picked */
+:root[data-look="paper"] .fs-filter button, :root[data-look="paper"] .fs-chips button,
+:root[data-look="paper"] .fs-look button, :root[data-look="paper"] .fs-rw button {
+  border: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); padding: 3px 9px; font-size: 12px;
+}
+:root[data-look="paper"] .fs-filter, :root[data-look="paper"] .fs-chips { gap: 0; }
+:root[data-look="paper"] .fs-filter button + button, :root[data-look="paper"] .fs-chips button + button,
+:root[data-look="paper"] .fs-look button + button { margin-left: -1px; }
+:root[data-look="paper"] .fs-filter input { margin-left: 8px; }
+:root[data-look="paper"] .fs-filter button.on, :root[data-look="paper"] .fs-chips button.on,
+:root[data-look="paper"] .fs-look button.on, :root[data-look="paper"] .fs-rw button.on { background: var(--ink); color: var(--pp); border-color: var(--ink); }
+:root[data-look="paper"] .fs-filter button:hover:not(.on), :root[data-look="paper"] .fs-chips button:hover:not(.on):not(:disabled),
+:root[data-look="paper"] .fs-rw button:hover:not(.on) { background: var(--pp-2); }
+:root[data-look="paper"] .fs-look { gap: 0; }
+:root[data-look="paper"] .fs-look span { color: var(--ink-2); }
+
+/* the aircraft: a list of entries on a grid of rules, the picked one framed in red */
+:root[data-look="paper"] .fs-gallery { gap: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+:root[data-look="paper"] .fs-plane {
+  border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0;
+  background: transparent; padding: 8px 10px 10px; gap: 1px;
+}
+:root[data-look="paper"] .fs-plane:hover:not(.wip) { background: var(--pp-2); }
+:root[data-look="paper"] .fs-plane.on { box-shadow: inset 0 0 0 3px var(--red); background: #fff; }
+:root[data-look="paper"] .fs-plane img { border-radius: 0; background: transparent; }
+:root[data-look="paper"] .fs-plane b { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+:root[data-look="paper"] .fs-plane span { color: var(--ink-2); }
+:root[data-look="paper"] .fs-plane em, :root[data-look="paper"] .fs-rw em {
+  background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 0; padding: 0 4px; font-size: 10px;
+}
+:root[data-look="paper"] .fs-rw em.bad { color: var(--red); border-color: var(--red); background: transparent; }
+:root[data-look="paper"] .fs-rw button.on em, :root[data-look="paper"] .fs-rw button.on span { color: var(--pp); border-color: var(--pp); }
+:root[data-look="paper"] .fs-rw b { font-family: var(--pp-mono); }
+:root[data-look="paper"] .fs-blurb { color: var(--ink); border-left: 3px solid var(--ink); padding-left: 8px; }
+
+/* Work in Progress: hatched out, a rubber stamp in red ink */
+:root[data-look="paper"] .fs-plane.wip {
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(22, 22, 22, 0.07) 7px 8px);
+}
+:root[data-look="paper"] .fs-plane.wip img { opacity: 0.35; filter: grayscale(1) contrast(0.8); }
+:root[data-look="paper"] .fs-wip {
+  color: var(--red) !important; border: 2px solid var(--red); background: rgba(241, 238, 230, 0.85);
+  font: 700 11px/1.1 var(--pp-mono) !important; letter-spacing: 0.06em; padding: 3px 7px;
+  transform: translate(-50%, -50%) rotate(-8deg); mix-blend-mode: multiply;
+}
+:root[data-look="paper"] .fs-wipnote { color: var(--red) !important; border-left-color: var(--red); }
+
+/* the start modes: a list with tick boxes, no cards */
+:root[data-look="paper"] .fs-modes { gap: 0; border-top: 1px solid var(--rule); }
+:root[data-look="paper"] .fs-mode { border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; padding: 7px 2px; background: transparent; }
+:root[data-look="paper"] .fs-mode.on { background: transparent; border-color: var(--rule); }
+:root[data-look="paper"] .fs-mode.on b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+:root[data-look="paper"] .fs-mode input[type="radio"] { appearance: none; width: 13px; height: 13px; margin: 0; border: 1px solid var(--ink); background: #fff; }
+:root[data-look="paper"] .fs-mode input[type="radio"]:checked { background: var(--ink); box-shadow: inset 0 0 0 2px #fff; }
+:root[data-look="paper"] .fs-mode span { color: var(--ink-2); }
+
+/* the map: the same map in light grey; the dots stay readable on it */
+:root[data-look="paper"] .fs-map { border: 1px solid var(--rule); border-radius: 0; background: #ddd9cf; }
+:root[data-look="paper"] .fs-map .leaflet-tile-pane { filter: invert(1) grayscale(1) contrast(0.85) brightness(1.04) sepia(0.12); }
+:root[data-look="paper"] .fs-map path.leaflet-interactive { stroke: var(--ink); fill: var(--ink); }
+:root[data-look="paper"] .fs-map path.leaflet-interactive[stroke="#ffb000"] { stroke: var(--red); fill: var(--red); }
+:root[data-look="paper"] .fs-map .leaflet-bar a { border-radius: 0 !important; background: var(--pp); color: var(--ink); border-color: var(--ink); }
+:root[data-look="paper"] .fs-map .leaflet-bar { border: 1px solid var(--ink); border-radius: 0; box-shadow: none; }
+:root[data-look="paper"] .leaflet-tooltip { border-radius: 0; border: 1px solid var(--ink); box-shadow: none; font-family: var(--pp-font); }
+:root[data-look="paper"] .fs-suggest { background: #fff; border: 1px solid var(--ink); border-radius: 0; box-shadow: none; }
+:root[data-look="paper"] .fs-suggest button { color: var(--ink); font-family: var(--pp-font); }
+:root[data-look="paper"] .fs-suggest button b { font-family: var(--pp-mono); }
+:root[data-look="paper"] .fs-suggest button:hover, :root[data-look="paper"] .fs-suggest button:first-child { background: var(--pp-2); }
+
+/* footer: the keys in small print, Fly as a solid red block */
+:root[data-look="paper"] .fs-foot { border-top: 2px solid var(--ink); padding: 10px 22px 12px; }
+:root[data-look="paper"] .ps-keys { color: var(--ink-2); font-size: 11px; }
+:root[data-look="paper"] .ps-err { color: var(--red); }
+:root[data-look="paper"] .fs-foot .row { gap: 0; }
+:root[data-look="paper"] .fs-foot .row button, :root[data-look="paper"] .ps-card .pm-buttons button,
+:root[data-look="paper"] .ps-card .pm-fails button, :root[data-look="paper"] .ps-card .row button {
+  border: 1px solid var(--ink); border-radius: 0; background: var(--pp); color: var(--ink); box-shadow: none; padding: 8px 16px; font-size: 13px;
+}
+:root[data-look="paper"] .fs-foot .row button + button { margin-left: -1px; }
+:root[data-look="paper"] .fs-foot .row button.primary, :root[data-look="paper"] .ps-card button.primary {
+  background: var(--red); border-color: var(--red); color: #fff; font-weight: 700; padding: 8px 22px;
+}
+:root[data-look="paper"] .fs-foot .row button:hover:not(.primary), :root[data-look="paper"] .ps-card button:hover:not(.primary):not(:disabled) { background: var(--pp-2); }
+:root[data-look="paper"] .fs-foot .row button.primary:hover, :root[data-look="paper"] .ps-card button.primary:hover { background: #a82615; }
+
+/* the pause menu */
+:root[data-look="paper"] .ps-card h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+:root[data-look="paper"] .pm-buttons { gap: 0; }
+:root[data-look="paper"] .pm-buttons button + button { margin-top: -1px; }
+:root[data-look="paper"] .pm-buttons kbd { font: 11px var(--pp-mono); opacity: 1; color: var(--ink-2); }
+:root[data-look="paper"] .pm-buttons button.primary kbd { color: #fff; }
+:root[data-look="paper"] .pm-sub { opacity: 1; text-transform: none; letter-spacing: 0; font-size: 13px; border-top: 1px solid var(--rule); padding-top: 8px; }
+:root[data-look="paper"] .pm-fails { gap: 0; }
+:root[data-look="paper"] .pm-fails button { margin: 0 -1px -1px 0; }
+
+/* in flight: the side buttons as a column of labels on paper */
+:root[data-look="paper"] #pilot-hud .pl-bar { gap: 0; }
+:root[data-look="paper"] #pilot-hud .pl-bar button {
+  border: 1px solid var(--ink); border-radius: 0; background: var(--pp); color: var(--ink);
+  font: 500 12px/1 var(--pp-font); padding: 7px 12px; text-align: left; min-width: 104px;
+}
+:root[data-look="paper"] #pilot-hud .pl-bar button + button { margin-top: -1px; }
+:root[data-look="paper"] #pilot-hud .pl-bar button:hover { background: var(--pp-2); }
+:root[data-look="paper"] #pilot-hud .pl-bar button.off { background: var(--red); border-color: var(--ink); color: #fff; }
+
+/* the corner badge under the start screen */
+:root[data-look="paper"] #fly-badge { border-radius: 0; background: var(--pp); color: var(--ink); border: 1px solid var(--ink); font: 700 13px var(--pp-font); }
+
+@media (max-width: 1000px) {
+  :root[data-look="paper"] .fs-body > section { border-left: 0; border-top: 1px solid var(--rule); }
+  :root[data-look="paper"] .fs-head h2 { font-size: 26px; }
+}
+
+/* the loading screen: the name on paper, a thin line filling */
+:root[data-look="paper"] #loading { background: var(--pp); color: var(--ink); }
+:root[data-look="paper"] .ld-card { text-align: left; width: min(460px, calc(100vw - 48px)); font-family: var(--pp-font); }
+:root[data-look="paper"] .ld-sky { display: none; }
+:root[data-look="paper"] .ld-card h1 { margin: 0 0 14px; font-size: 56px; font-weight: 700; letter-spacing: -0.04em; line-height: 0.9; }
+:root[data-look="paper"] .ld-track { height: 3px; border: 0; border-radius: 0; background: var(--pp-2); }
+:root[data-look="paper"] #ld-bar { background: var(--ink); border-radius: 0; }
+:root[data-look="paper"] #ld-text { color: var(--ink-2); font-size: 13px; }
+:root[data-look="paper"] .ld-fail button { border-radius: 0; background: var(--red); border-color: var(--red); }

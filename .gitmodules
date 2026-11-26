@@ -1,0 +1,3 @@
+[submodule "fly"]
+	path = fly
+	url = https://github.com/noname-ch/flightgame-fly.git
